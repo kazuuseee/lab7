@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Coffee Time — Кавові жарти</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .joke-card {
+            background-color: #f9f7f3;
+            border: 1px solid #e2ddd9;
+            border-left: 4px solid #4a3b32;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 64px;
+            font-size: 1.05rem;
+        }
+
+        .joke-meta {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+        }
+
+        .joke-btn {
+            background-color: #4a3b32;
+            color: #fff;
+            border: none;
+            padding: 11px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .joke-btn:hover {
+            background-color: #2c231d;
+        }
+
+        .joke-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1 class="site-title">☕ Coffee Time</h1>
+        <p class="site-desc">Хвилинка гумору за чашкою кави</p>
+    </header>
+
+    <nav class="top-nav">
+        <ul class="nav-menu">
+            <li><a href="index.html" class="nav-link">Головна</a></li>
+            <li><a href="about.html" class="nav-link">Про нас</a></li>
+            <li><a href="menu.html" class="nav-link">Меню</a></li>
+            <li><a href="contacts.html" class="nav-link">Контакти</a></li>
+            <li><a href="survey.php" class="nav-link">Опитування</a></li>
+            <li><a href="jokes.html" class="nav-link">Жарти</a></li>
+        </ul>
+    </nav>
+
+    <div class="layout-main">
+
+        <main class="content">
+            <h2 class="section-title">Випадковий жарт із <code>jokes.txt</code></h2>
+            <p>Жарти завантажуються асинхронно через <code>XMLHttpRequest</code> без перезавантаження сторінки.</p>
+
+            <div class="joke-card" id="joke-output">Натисніть кнопку нижче, щоб завантажити жарт...</div>
+            <div class="joke-meta" id="joke-info"></div>
+
+            <button type="button" id="load-joke-btn" class="joke-btn">Показати інший жарт</button>
+        </main>
+
+    </div>
+
+    <footer class="footer">
+        <p>© 2026 Coffee Time</p>
+        <p>Гарний настрій гарантовано!</p>
+    </footer>
+
+    <script>
+        (function () {
+            const outputEl = document.getElementById('joke-output');
+            const infoEl = document.getElementById('joke-info');
+            const buttonEl = document.getElementById('load-joke-btn');
+            let lastIndex = -1;
+
+            function loadRandomJoke() {
+                outputEl.textContent = 'Завантаження жарту...';
+
+                const xhr = new XMLHttpRequest();
+                // Додаємо параметр часу, щоб браузер не віддавав закешований jokes.txt
+                xhr.open('GET', 'jokes.txt?t=' + Date.now(), true);
+
+                xhr.onload = function () {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        const lines = xhr.responseText
+                            .split(/\r?\n/)
+                            .map(function (line) {
+                                return line.trim();
+                            })
+                            .filter(function (line) {
+                                return line.length > 0;
+                            });
+
+                        if (lines.length === 0) {
+                            outputEl.textContent = 'Файл jokes.txt порожній.';
+                            infoEl.textContent = '';
+                            return;
+                        }
+
+                        let randomIndex = Math.floor(Math.random() * lines.length);
+                        if (lines.length > 1 && randomIndex === lastIndex) {
+                            randomIndex = (randomIndex + 1) % lines.length;
+                        }
+                        lastIndex = randomIndex;
+
+                        outputEl.textContent = lines[randomIndex];
+                        infoEl.textContent = 'Жарт #' + (randomIndex + 1) + ' із ' + lines.length;
+                    } else {
+                        outputEl.textContent = 'Не вдалося завантажити jokes.txt (код статусу: ' + xhr.status + ').';
+                        infoEl.textContent = '';
+                    }
+                };
+
+                xhr.onerror = function () {
+                    outputEl.textContent = 'Помилка мережі під час запиту до jokes.txt.';
+                    infoEl.textContent = '';
+                };
+
+                xhr.send();
+            }
+
+            buttonEl.addEventListener('click', loadRandomJoke);
+            loadRandomJoke();
+        })();
+    </script>
+
+</body>
+</html>
